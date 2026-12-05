@@ -1,0 +1,37 @@
+<!-- Drop in /etc/clickhouse-server/config.d/10-ttl-system-logs.xml, then restart the server.
+     Each <ttl> is a normal MergeTree table TTL. "event_date + INTERVAL 7 DAY DELETE" means:
+     rows whose event_date is more than 7 days old are deleted by background merges.
+
+     The retention numbers are a sensible starting point, not a ClickHouse recommendation.
+     Pick yours from how far back you debug incidents.
+
+     Two gotchas, both proven in demo/output:
+     1. Only list logs your server already writes. A section here turns that log ON
+        if the stock config of your version does not have it (text_log and error_log are
+        in the stock config from 24.8; 24.3 does not ship them).
+     2. Changing the TTL changes the table definition. On the next start ClickHouse renames
+        each changed table to <name>_0 (then _1, ...) and creates a fresh one with the TTL.
+        The renamed copy keeps its old rows. See sql/03_rotated_copies.sql. -->
+<clickhouse>
+    <query_log>
+        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>
+    </query_log>
+    <error_log>
+        <ttl>event_date + INTERVAL 30 DAY DELETE</ttl>
+    </error_log>
+    <part_log>
+        <ttl>event_date + INTERVAL 14 DAY DELETE</ttl>
+    </part_log>
+    <metric_log>
+        <ttl>event_date + INTERVAL 14 DAY DELETE</ttl>
+    </metric_log>
+    <asynchronous_metric_log>
+        <ttl>event_date + INTERVAL 14 DAY DELETE</ttl>
+    </asynchronous_metric_log>
+    <text_log>
+        <ttl>event_date + INTERVAL 7 DAY DELETE</ttl>
+    </text_log>
+    <trace_log>
+        <ttl>event_date + INTERVAL 7 DAY DELETE</ttl>
+    </trace_log>
+</clickhouse>

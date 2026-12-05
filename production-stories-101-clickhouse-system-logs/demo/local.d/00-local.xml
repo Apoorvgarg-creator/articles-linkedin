@@ -1,0 +1,25 @@
+<!-- Demo only: run one throwaway server under a scratch folder, on localhost, on odd ports.
+     The __BASE__ placeholder is replaced by lib.sh. Nothing here is a production recommendation. -->
+<clickhouse>
+    <path>__BASE__/data/</path>
+    <tmp_path>__BASE__/tmp/</tmp_path>
+    <user_files_path>__BASE__/user_files/</user_files_path>
+    <format_schema_path>__BASE__/format_schemas/</format_schema_path>
+    <user_directories>
+        <local_directory><path>__BASE__/access/</path></local_directory>
+    </user_directories>
+    <logger>
+        <level>trace</level>
+        <log>__BASE__/server.log</log>
+        <errorlog>__BASE__/server.err.log</errorlog>
+        <console>0</console>
+    </logger>
+    <custom_cached_disks_base_directory>__BASE__/caches/</custom_cached_disks_base_directory>
+    <listen_host>127.0.0.1</listen_host>
+    <tcp_port>19000</tcp_port>
+    <http_port>18123</http_port>
+    <interserver_http_port>19009</interserver_http_port>
+    <mysql_port remove="remove"/>
+    <postgresql_port remove="remove"/>
+    <prometheus remove="remove"/>
+</clickhouse>

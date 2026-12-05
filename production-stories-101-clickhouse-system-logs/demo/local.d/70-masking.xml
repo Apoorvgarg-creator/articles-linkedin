@@ -1,0 +1,9 @@
+<clickhouse>
+    <query_masking_rules>
+        <rule>
+            <name>hide email</name>
+            <regexp>[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-z]{2,}</regexp>
+            <replace>[email hidden]</replace>
+        </rule>
+    </query_masking_rules>
+</clickhouse>

@@ -1,0 +1,13 @@
+=== A1. one-shot export of finished queries to a Parquet object (selected columns, not SELECT *)
+=== A2. read it back from the bucket
+21	20
+=== A3. does plain SELECT * export work? (system.query_log has Map/Array/Enum columns)
+OK exit=0
+=== B1. healthy MV -> S3 table: 20 queries, how many land in system.query_log?
+20
+=== B2. same MV, but the S3 table points at a dead endpoint (nothing listens on :19599)
+Received exception from server (version 26.8.54):
+Code: 159. DB::Exception: Received from 127.0.0.1:19000. DB::Exception: Timeout exceeded (180 s) while flushing system log 'DB::SystemLogQueue<DB::QueryLogElement>'.. (TIMEOUT_EXCEEDED)
+(query: SYSTEM FLUSH LOGS)
+0
+=== B3. server's own flush-error counter (exists from 25.2):

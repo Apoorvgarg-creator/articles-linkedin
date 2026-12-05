@@ -1,0 +1,9 @@
+dashboard	charts	read_metric_log	read_asynchronous_metric_log	read_query_log
+Cloud Memory (host)	10	5	7	0
+Cloud overview	46	39	7	0
+Cloud overview (host)	28	21	7	0
+Filesystem cache	35	33	2	0
+Memory (host)	10	5	7	0
+Overview	19	14	5	0
+Overview (host)	18	13	5	0
+Overview chart example:	WITH toDateTimeOrDefault({from:String}, \'\', now() - {seconds:UInt32}) AS from,\n    toDateTimeOrDefault({to:String}, \'\', now()) AS to\nSELECT toStartOfInterval(event_time, INTERVAL {rounding:UInt32} SECOND)::INT AS t, avg(ProfileEvent_Query)\nFROM merge(\'system\', \'^metric_log\')\nWHERE event_date BETWEEN toDate(from) AND toDate(to) AND event_time BETWEEN from AND to\nGROUP BY t\nORDER BY t WITH FILL STEP {rounding:UInt32}

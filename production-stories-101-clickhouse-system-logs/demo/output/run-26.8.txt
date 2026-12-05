@@ -1,0 +1,165 @@
+
+=== 0. version
+26.8.54.12
+
+=== 1. fresh stock server, nothing run yet: which log tables exist?
+(nothing above: the log tables are created on first write, not at start)
+
+=== 2. a tiny app: 1 table (app.events), 30 insert batches, 400 reads, 5 failing queries
+app	events	12.87 MiB	16.31 MiB	300000	13496791
+system	text_log	452.53 KiB	5.13 MiB	21500	463393
+system	metric_log	227.65 KiB	85.04 KiB	22	233113
+system	processors_profile_log	220.97 KiB	2.52 MiB	9580	226270
+system	query_log	147.25 KiB	846.21 KiB	875	150779
+system	trace_log	41.12 KiB	222.53 KiB	550	42110
+system	asynchronous_metric_log	16.01 KiB	119.88 KiB	6382	16390
+system	part_log	13.64 KiB	34.99 KiB	54	13963
+system	error_log	809.00 B	493.00 B	1	809
+--- diary vs data (this tiny demo, ~30 seconds old):
+your data	12.87 MiB	16.31 MiB	13496791
+system logs (the diary)	1.09 MiB	8.92 MiB	1146827
+--- TTL on each log table (stock config):
+aggregated_zookeeper_log	event_date + toIntervalDay(30)
+asynchronous_insert_log	event_date + toIntervalDay(3)
+asynchronous_metric_log	(none)
+background_schedule_pool_log	(none)
+backup_log	(none)
+blob_storage_log	event_date + toIntervalDay(30)
+crash_log	(none)
+delta_lake_metadata_log	(none)
+error_log	(none)
+iceberg_metadata_log	(none)
+metric_log	(none)
+opentelemetry_span_log	(none)
+part_log	(none)
+processors_profile_log	event_date + toIntervalDay(30)
+query_log	(none)
+query_metric_log	(none)
+query_thread_log	(none)
+query_views_log	(none)
+s3queue_log	(none)
+text_log	(none)
+trace_log	(none)
+zookeeper_connection_log	event_date + toIntervalDay(30)
+
+=== 3. idle for 120 seconds: does an idle server still write its diary?
+table  rows_added_in_120s_idle (tiny: our own two snapshot queries add a few query_log rows)
+asynchronous_metric_log      38607
+trace_log                    2586
+text_log                     1797
+part_log                     122
+metric_log                   121
+processors_profile_log       28
+query_log                    4
+--- trace_log rows with no query attached, by type, since the server started (workload + idle):
+Real	2345
+Memory	275
+MemoryPeak	268
+CPU	2
+
+=== 4. a TTL really deletes rows (demo-only 20 second TTL on text_log, same mechanism as 7 days)
+text_log live table TTL	event_time + toIntervalSecond(20)
+rows older than 20s before waiting	0	total	213
+rows older than 20s, 25s later, before any merge	387	total	636
+rows older than 20s after OPTIMIZE FINAL (TTL merge)	0	total	249
+why: merge_with_ttl_timeout (seconds) default	14400
+
+=== 5. the real 7-day config: tables get renamed, old copies stay
+--- size of the system log tables BEFORE the config change:
+1.15 MiB
+--- TTL on each log table now:
+aggregated_zookeeper_log	event_date + toIntervalDay(30)
+asynchronous_insert_log	event_date + toIntervalDay(3)
+asynchronous_metric_log	event_date + toIntervalDay(14)
+asynchronous_metric_log_0	(none)
+background_schedule_pool_log	(none)
+backup_log	(none)
+blob_storage_log	event_date + toIntervalDay(30)
+crash_log	(none)
+delta_lake_metadata_log	(none)
+error_log	event_date + toIntervalDay(30)
+error_log_0	(none)
+iceberg_metadata_log	(none)
+metric_log	event_date + toIntervalDay(14)
+metric_log_0	(none)
+opentelemetry_span_log	(none)
+part_log	event_date + toIntervalDay(14)
+part_log_0	(none)
+processors_profile_log	event_date + toIntervalDay(30)
+query_log	event_date + toIntervalDay(30)
+query_log_0	(none)
+query_metric_log	(none)
+query_thread_log	(none)
+query_views_log	(none)
+s3queue_log	(none)
+text_log	event_date + toIntervalDay(7)
+text_log_0	(none)
+trace_log	event_date + toIntervalDay(7)
+trace_log_0	(none)
+zookeeper_connection_log	event_date + toIntervalDay(30)
+--- the old copies (still on disk, no TTL):
+text_log_0	465.93 KiB	21000	2026-12-04 05:08:06	2026-12-04 05:08:21
+metric_log_0	373.22 KiB	25	2026-12-04 05:08:06	2026-12-04 05:08:21
+query_log_0	157.66 KiB	875	2026-12-04 05:08:06	2026-12-04 05:08:21
+trace_log_0	57.95 KiB	691	2026-12-04 05:08:06	2026-12-04 05:08:21
+asynchronous_metric_log_0	19.91 KiB	7337	2026-12-04 05:08:05	2026-12-04 05:08:21
+part_log_0	19.70 KiB	68	2026-12-04 05:08:06	2026-12-04 05:08:21
+error_log_0	809.00 B	1	2026-12-04 05:08:21	2026-12-04 05:08:21
+--- how the old copy is defined (note table_readonly):
+trace_log	MergeTree PARTITION BY toYYYYMM(event_date) ORDER BY (event_date, event_time) TTL event_date + toIntervalDay(7) SETTINGS index_granularity = 8192
+trace_log_0	MergeTree PARTITION BY toYYYYMM(event_date) ORDER BY (event_date, event_time) SETTINGS index_granularity = 8192, table_readonly = true
+
+=== 6. cleanup: TRUNCATE vs DROP on an old copy
+Received exception from server (version 26.8.54):
+Code: 774. DB::Exception: Received from 127.0.0.1:19000. DB::Exception: Table is in readonly mode. (TABLE_IS_PERMANENTLY_READ_ONLY)
+--- generated DROP statements (sql/06_cleanup_rotated.sql):
+DROP TABLE system.`asynchronous_metric_log_0` SYNC;
+DROP TABLE system.`error_log_0` SYNC;
+DROP TABLE system.`metric_log_0` SYNC;
+DROP TABLE system.`part_log_0` SYNC;
+DROP TABLE system.`query_log_0` SYNC;
+DROP TABLE system.`text_log_0` SYNC;
+DROP TABLE system.`trace_log_0` SYNC;
+--- old copies left:
+(none above = all gone)
+--- TRUNCATE on a LIVE log table works:
+part_log rows after TRUNCATE	0
+
+=== 7. what you lose: the two questions query_log answers
+2026-12-04 05:08:52	47	Code: 47. DB::Exception: Unknown expression identifier `no_such_column` in scope SELECT no	SELECT no_such_column FROM app.events;
+2026-12-04 05:08:52	47	Code: 47. DB::Exception: Unknown expression identifier `no_such_column` in scope SELECT no	SELECT no_such_column FROM app.events;
+2026-12-04 05:08:52	47	Code: 47. DB::Exception: Unknown expression identifier `no_such_column` in scope SELECT no	SELECT no_such_column FROM app.events;
+2026-12-04 05:08:52	47	Code: 47. DB::Exception: Unknown expression identifier `no_such_column` in scope SELECT no	SELECT no_such_column FROM app.events;
+2026-12-04 05:08:52	47	Code: 47. DB::Exception: Unknown expression identifier `no_such_column` in scope SELECT no	SELECT no_such_column FROM app.events;
+6194806501822037351	400	4.5	27	SELECT count(), uniq(user_id) FROM app.events WHERE event_na
+8110204093775162388	1	191	191	SYSTEM FLUSH LOGS
+1836968016379080777	30	6.1	19	INSERT INTO app.events SELECT now() - number, rand() % 5000,
+--- now TRUNCATE query_log (history gone, server fine):
+(nothing above = both questions now unanswerable)
+--- the app is untouched:
+600000
+
+=== 8. does ClickHouse need the logs to run? remove EVERY log section, restart, use the app
+sections removed: 23 query_log trace_log query_thread_log query_views_log part_log background_schedule_pool_log text_log metric_log error_log instrumentation_trace_log query_metric_log asynchronous_metric_log iceberg_metadata_log delta_lake_metadata_log opentelemetry_span_log crash_log processors_profile_log asynchronous_insert_log backup_log s3queue_log blob_storage_log aggregated_zookeeper_log zookeeper_connection_log
+700000
+rows with payload z	100112
+SYSTEM FLUSH LOGS: ok
+newest query_log row, a log that was removed from config	2026-12-04 05:08:53	now	2026-12-04 05:08:56
+--- server errors in its own error log mentioning a failed flush:
+0
+--- removing a section does NOT drop the table: it stays on disk, frozen (newest row is old):
+2026-12-04 05:08:53	2026-12-04 05:08:56
+--- now drop query_log and metric_log by hand and ask for them (this is what the built-in /dashboard does for metric_log):
+Received exception from server (version 26.8.54):
+Code: 60. DB::Exception: Received from 127.0.0.1:19000. DB::Exception: Unknown table expression identifier 'system.query_log' in scope SELECT count() FROM system.query_log. (UNKNOWN_TABLE)
+Received exception from server (version 26.8.54):
+Code: 636. DB::Exception: Received from 127.0.0.1:19000. DB::Exception: There are no tables satisfied provided regexp, you must specify table structure manually. (CANNOT_EXTRACT_TABLE_STRUCTURE)
+--- and the app still works:
+700000
+700010
+
+=== 9. a second kind of disable: the user-level setting log_queries=0 (docs: query_log)
+0
+A (log_queries=1)	1	B (SET log_queries=0)	0	C (client flag log_queries=0)	0
+
+DONE 26.8

@@ -1,0 +1,8 @@
+<!-- Optional. Turns OFF log tables you decided you do not need.
+     remove="1" deletes that section from the merged config, so the server stops writing the table.
+     Not a default. Read "what you lose" in README.md first.
+     Note: an existing table is NOT dropped by this. Its old rows stay on disk until you DROP it. -->
+<clickhouse>
+    <trace_log remove="1"/>
+    <text_log remove="1"/>
+</clickhouse>

@@ -1,0 +1,18 @@
+=== 1. create archive table + materialized view
+=== 2. 20 queries tagged marker_A (expect 20 in both)
+archive.query_log	20
+system.query_log	20
+=== 3. TRUNCATE system.query_log; the archive should keep marker_A
+system.query_log	0
+archive.query_log	20
+=== 4. who depends on which table now?
+query_log	['query_log_mv']
+=== 5. add a TTL in config (changes the table definition), restart
+query_log	['query_log_mv']
+query_log_0	[]
+=== 6. 20 more queries tagged marker_B (expect 20 in system.query_log; how many in the archive?)
+system.query_log	20
+archive.query_log	20
+=== 7. where do marker_B rows live?
+query_log (new)	20
+query_log_0 (old copy)	0

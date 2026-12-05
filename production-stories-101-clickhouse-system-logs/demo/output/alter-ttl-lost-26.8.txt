@@ -1,0 +1,12 @@
+=== 1. stock server:
+text_log	(none)
+=== 2. WRONG WAY (on purpose): ALTER TABLE system.text_log MODIFY TTL event_date + INTERVAL 7 DAY DELETE
+text_log	event_date + toIntervalDay(7)
+=== 3. same process, a few more flushes (does the server notice the 'drift'?):
+text_log	event_date + toIntervalDay(7)
+=== 4. restart the server (config.xml still has no <ttl> for text_log):
+text_log	(none)
+text_log_0	event_date + toIntervalDay(7)
+=== 5. how many rows are in the old copy, still on disk:
+text_log	1205
+text_log_0	22755

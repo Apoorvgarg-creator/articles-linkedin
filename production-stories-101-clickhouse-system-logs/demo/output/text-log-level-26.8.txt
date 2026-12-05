@@ -1,0 +1,16 @@
+
+=== text_log level = trace
+Debug	10639
+Trace	9353
+Information	102
+Error	10
+Warning	4
+text_log total	20108	384.91 KiB	5.03 MiB
+any text_log_N copy?	0
+
+=== text_log level = information
+Information	102
+Error	10
+Warning	4
+text_log total	116	16.58 KiB	66.79 KiB
+any text_log_N copy?	0

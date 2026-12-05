@@ -1,0 +1,140 @@
+
+################ ClickHouse local version 24.3.18.7 (official build).
+-- idle 40 s so the 10-second global profiler (if this version has one) can fire
+-- log tables that hold rows (stock config):
+['asynchronous_metric_log','metric_log','part_log','processors_profile_log','query_log','trace_log']
+-- text_log exists?  (24.8 made it default)
+0
+-- global_profiler_real_time_period_ns (server setting; absent = this version has no global profiler):
+[]
+-- trace_log rows with NO query attached (global profiler samples), by type:
+Memory	14
+MemoryPeak	12
+-- TTL of query_log and text_log in stock config:
+query_log	no TTL
+-- after adding config.d/10-ttl-system-logs.xml and restarting:
+   tables that did not exist before and are not _N copies (a section in config turns a log ON):
+text_log
+   renamed old copies:
+asynchronous_metric_log_0,metric_log_0,part_log_0,query_log_0,trace_log_0
+   is the old text_log_0 / query_log_0 read-only?  (table_readonly appears in its definition)
+query_log_0	0
+   TRUNCATE on old copy query_log_0:
+   (no text above = it worked)
+-- <system_tables><ttl> section: server STARTED. TTL on query_log:
+no TTL (section ignored)
+
+################ ClickHouse local version 24.8.14.39 (official build).
+-- idle 40 s so the 10-second global profiler (if this version has one) can fire
+-- log tables that hold rows (stock config):
+['asynchronous_metric_log','metric_log','part_log','processors_profile_log','query_log','text_log','trace_log']
+-- text_log exists?  (24.8 made it default)
+1
+-- global_profiler_real_time_period_ns (server setting; absent = this version has no global profiler):
+['0']
+-- trace_log rows with NO query attached (global profiler samples), by type:
+Memory	7
+MemoryPeak	6
+-- TTL of query_log and text_log in stock config:
+query_log	no TTL
+text_log	no TTL
+-- after adding config.d/10-ttl-system-logs.xml and restarting:
+   tables that did not exist before and are not _N copies (a section in config turns a log ON):
+
+   renamed old copies:
+asynchronous_metric_log_0,error_log_0,metric_log_0,part_log_0,query_log_0,text_log_0,trace_log_0
+   is the old text_log_0 / query_log_0 read-only?  (table_readonly appears in its definition)
+query_log_0	0
+text_log_0	0
+   TRUNCATE on old copy query_log_0:
+   (no text above = it worked)
+-- <system_tables><ttl> section: server STARTED. TTL on query_log:
+no TTL (section ignored)
+
+################ ClickHouse local version 25.8.33.6 (official build).
+-- idle 40 s so the 10-second global profiler (if this version has one) can fire
+-- log tables that hold rows (stock config):
+['asynchronous_metric_log','metric_log','part_log','processors_profile_log','query_log','text_log','trace_log']
+-- text_log exists?  (24.8 made it default)
+1
+-- global_profiler_real_time_period_ns (server setting; absent = this version has no global profiler):
+['0']
+-- trace_log rows with NO query attached (global profiler samples), by type:
+CPU	1
+Memory	26
+MemoryPeak	20
+-- TTL of query_log and text_log in stock config:
+query_log	no TTL
+text_log	no TTL
+-- after adding config.d/10-ttl-system-logs.xml and restarting:
+   tables that did not exist before and are not _N copies (a section in config turns a log ON):
+
+   renamed old copies:
+asynchronous_metric_log_0,error_log_0,metric_log_0,part_log_0,query_log_0,text_log_0,trace_log_0
+   is the old text_log_0 / query_log_0 read-only?  (table_readonly appears in its definition)
+query_log_0	0
+text_log_0	0
+   TRUNCATE on old copy query_log_0:
+   (no text above = it worked)
+-- <system_tables><ttl> section: server STARTED. TTL on query_log:
+no TTL (section ignored)
+
+################ ClickHouse local version 26.8.54.12 (official build).
+-- idle 40 s so the 10-second global profiler (if this version has one) can fire
+-- log tables that hold rows (stock config):
+['asynchronous_metric_log','metric_log','part_log','processors_profile_log','query_log','text_log','trace_log']
+-- text_log exists?  (24.8 made it default)
+1
+-- global_profiler_real_time_period_ns (server setting; absent = this version has no global profiler):
+['10000000000']
+-- trace_log rows with NO query attached (global profiler samples), by type:
+Real	715
+Memory	79
+MemoryPeak	74
+-- TTL of query_log and text_log in stock config:
+query_log	no TTL
+text_log	no TTL
+-- after adding config.d/10-ttl-system-logs.xml and restarting:
+   tables that did not exist before and are not _N copies (a section in config turns a log ON):
+
+   renamed old copies:
+asynchronous_metric_log_0,error_log_0,metric_log_0,part_log_0,query_log_0,text_log_0,trace_log_0
+   is the old text_log_0 / query_log_0 read-only?  (table_readonly appears in its definition)
+query_log_0	1
+text_log_0	1
+   TRUNCATE on old copy query_log_0:
+Received exception from server (version 26.8.54):
+Code: 774. DB::Exception: Received from 127.0.0.1:19000. DB::Exception: Table is in readonly mode. (TABLE_IS_PERMANENTLY_READ_ONLY)
+   (no text above = it worked)
+-- <system_tables><ttl> section: server REFUSED to start:
+Unknown element 'system_tables'
+
+################ ClickHouse local version 26.11.9.22 (official build).
+-- idle 40 s so the 10-second global profiler (if this version has one) can fire
+-- log tables that hold rows (stock config):
+['asynchronous_insert_log','asynchronous_metric_log','metric_log','part_log','processors_profile_log','query_log','text_log','trace_log']
+-- text_log exists?  (24.8 made it default)
+1
+-- global_profiler_real_time_period_ns (server setting; absent = this version has no global profiler):
+['10000000000']
+-- trace_log rows with NO query attached (global profiler samples), by type:
+Real	743
+Memory	40
+MemoryPeak	35
+-- TTL of query_log and text_log in stock config:
+query_log	no TTL
+text_log	no TTL
+-- after adding config.d/10-ttl-system-logs.xml and restarting:
+   tables that did not exist before and are not _N copies (a section in config turns a log ON):
+
+   renamed old copies:
+asynchronous_metric_log_0,error_log_0,metric_log_0,part_log_0,query_log_0,text_log_0,trace_log_0
+   is the old text_log_0 / query_log_0 read-only?  (table_readonly appears in its definition)
+query_log_0	1
+text_log_0	1
+   TRUNCATE on old copy query_log_0:
+Received exception from server (version 26.11.9):
+Code: 774. DB::Exception: Received from 127.0.0.1:19000. DB::Exception: Table is in readonly mode. (TABLE_IS_PERMANENTLY_READ_ONLY)
+   (no text above = it worked)
+-- <system_tables><ttl> section: server STARTED. TTL on query_log:
+TTL applied

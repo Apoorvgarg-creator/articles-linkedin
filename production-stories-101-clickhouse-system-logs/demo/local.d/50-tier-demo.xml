@@ -1,0 +1,27 @@
+<!-- Demo only: a "cold" S3 disk (local moto server) + a two-volume policy, and query_log stored on it. -->
+<clickhouse>
+    <storage_configuration>
+        <disks>
+            <cold_s3>
+                <type>s3</type>
+                <endpoint>http://127.0.0.1:19500/coldtier/chlogs/</endpoint>
+                <access_key_id>test</access_key_id>
+                <secret_access_key>test</secret_access_key>
+                <region>us-east-1</region>
+                <metadata_path>__BASE__/disks/cold_s3_meta/</metadata_path>
+            </cold_s3>
+        </disks>
+        <policies>
+            <logs_tiered>
+                <volumes>
+                    <hot><disk>default</disk></hot>
+                    <cold><disk>cold_s3</disk></cold>
+                </volumes>
+            </logs_tiered>
+        </policies>
+    </storage_configuration>
+    <query_log>
+        <storage_policy>logs_tiered</storage_policy>
+        <ttl>event_time + INTERVAL 20 SECOND TO VOLUME 'cold', event_time + INTERVAL 1 YEAR DELETE</ttl>
+    </query_log>
+</clickhouse>

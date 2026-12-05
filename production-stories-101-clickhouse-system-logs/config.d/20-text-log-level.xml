@@ -1,0 +1,8 @@
+<!-- Optional. Keep the server's own messages in text_log, but only "information" and above.
+     The stock config.xml sets text_log level to "trace", the chattiest level.
+     Changing <level> does not change the table definition, so it does not rename the table. -->
+<clickhouse>
+    <text_log>
+        <level>information</level>
+    </text_log>
+</clickhouse>

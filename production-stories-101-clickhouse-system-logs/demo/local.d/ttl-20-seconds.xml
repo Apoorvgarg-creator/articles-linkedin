@@ -1,0 +1,7 @@
+<!-- DEMO ONLY. Same mechanism as the 7-day TTL, but rows expire after 20 seconds
+     so you can watch a delete happen in under a minute. Never use this on a real server. -->
+<clickhouse>
+    <text_log>
+        <ttl>event_time + INTERVAL 20 SECOND DELETE</ttl>
+    </text_log>
+</clickhouse>

@@ -1,0 +1,4 @@
+query-analysis | title=ClickHouse - Query Analysis | panel queries=11 | {'query_log(variable, default system.query_log)': 11}
+data-analysis | title=ClickHouse - Data Analysis | panel queries=16 | {'tables': 5, 'columns': 4, 'disks': 1, 'parts': 6, 'databases': 2, 'dictionaries': 1, 'detached_parts': 1}
+cluster-analysis | title=ClickHouse - Cluster Analysis | panel queries=13 | {'databases': 1, 'tables': 2, 'columns': 1, 'clusters': 1, 'merges': 2, 'mutations': 2, 'replicas': 2}
+system-dashboards | title=Advanced ClickHouse Monitoring Dashboard | panel queries=46 | {'merge:^metric_log': 34, 'merge:^asynchronous_metric_log': 12}

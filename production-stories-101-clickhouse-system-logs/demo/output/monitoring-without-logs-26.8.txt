@@ -1,0 +1,15 @@
+=== 1. log tables that exist now:
+user_query_log
+=== 2. Prometheus endpoint (:19363/metrics) with every log table off:
+lines: 9375
+ClickHouseProfileEvents_Query 22
+ClickHouseMetrics_Query 0
+ClickHouseAsyncMetrics_Uptime 1.473268958
+=== 3. Grafana 'Query Analysis' first panel (SELECT count() FROM system.query_log ...):
+Received exception from server (version 26.8.54):
+Code: 60. DB::Exception: Received from 127.0.0.1:19000. DB::Exception: Unknown table expression identifier 'system.query_log' in scope SELECT count() AS `Total queries` F
+=== 4. built-in /dashboard style query (reads metric_log):
+Received exception from server (version 26.8.54):
+Code: 636. DB::Exception: Received from 127.0.0.1:19000. DB::Exception: There are no tables satisfied provided regexp, you must specify table structure manually. (CANNOT_
+=== 5. Grafana 'Data Analysis' style query (system.parts) still works:
+1

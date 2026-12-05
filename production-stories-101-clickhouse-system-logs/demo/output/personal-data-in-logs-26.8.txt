@@ -1,0 +1,8 @@
+=== 1. stock server: run  SELECT 'jane.doe@example.com' /* pii */
+tbl	has_email	masked
+query_log	2	0
+text_log	1	0
+=== 2. same query with query_masking_rules (hide emails) in config
+tbl	has_email	masked
+query_log	0	2
+text_log	0	1

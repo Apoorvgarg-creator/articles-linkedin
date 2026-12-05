@@ -1,0 +1,12 @@
+=== 1. table definition (TTL + storage policy):
+event_time + toIntervalSecond(20) TO VOLUME \'cold\', event_time + toIntervalYear(1)	logs_tiered
+=== 2. right after the flush: which disk holds the parts?
+default	1	62
+=== 3. wait 60 s for the 20-second TTL move
+cold_s3	2	68
+=== 4. can we still query the moved rows?
+30
+=== 5. objects now in the bucket:
+28 objects under chlogs/
+=== 6. warnings or errors in the server log about the disk or TTL move:
+0
