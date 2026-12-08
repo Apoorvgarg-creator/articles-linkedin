@@ -1,0 +1,4 @@
+- k6 docs, Open and closed models: https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/ ("Slower response times means longer iterations and a lower arrival rate of new iterations... known as coordinated omission"; open model via constant-arrival-rate and ramping-arrival-rate)
+- k6 docs, constant-arrival-rate: https://grafana.com/docs/k6/latest/using-k6/scenarios/executors/constant-arrival-rate/
+- wrk2 README (Gil Tene): https://github.com/giltene/wrk2 (constant throughput via --rate/-R; latency from when a request was supposed to be sent per the plan)
+- Demo output: demo/run-output.txt (run 2026-12-08)
