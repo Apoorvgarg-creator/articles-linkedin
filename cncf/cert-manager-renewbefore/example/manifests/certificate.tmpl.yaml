@@ -1,0 +1,13 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: NAME
+  namespace: shop
+spec:
+  secretName: NAME-tls
+  dnsNames:
+  - NAME.demo.test
+  issuerRef:
+    name: pebble-PROFILE
+    kind: Issuer
+  EXTRA

@@ -1,0 +1,7 @@
+== events for tlsserver-rb1440h
+TYPE     REASON      MESSAGE
+Normal   Issuing     Issuing certificate as Secret does not exist
+Normal   Generated   Stored new private key in temporary Secret resource "tlsserver-rb1440h-ln7zl"
+Normal   Requested   Created new CertificateRequest resource "tlsserver-rb1440h-1"
+Normal   Issuing     The certificate has been successfully issued
+== controller log lines mentioning renewBefore: 0

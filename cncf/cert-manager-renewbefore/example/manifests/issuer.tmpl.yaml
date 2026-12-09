@@ -1,0 +1,16 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: pebble-PROFILE
+  namespace: shop
+spec:
+  acme:
+    server: https://localhost:14000/dir
+    caBundle: CABUNDLE
+    profile: PROFILE
+    privateKeySecretRef:
+      name: pebble-PROFILE-account
+    solvers:
+    - dns01:
+        rfc2136:
+          nameserver: 127.0.0.1:5353

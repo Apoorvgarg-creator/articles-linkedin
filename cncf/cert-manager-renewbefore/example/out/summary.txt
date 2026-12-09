@@ -1,0 +1,20 @@
+spec.duration is not set on any Certificate. The ACME server picks the lifetime (its profile).
+lifetime = notAfter - notBefore of the ISSUED cert. renews at = status.renewalTime - notBefore.
+
+profile     setting    lifetime  renews at  before expiry  % of life
+classic     (none)       90.00d     60.00d         30.00d      66.7%
+classic     720h         90.00d     60.00d         30.00d      66.7%
+classic     1440h        90.00d     30.00d         60.00d      33.3%
+classic     33%          90.00d     60.30d         29.70d      67.0%
+classic64   (none)       64.00d     42.67d         21.33d      66.7%
+classic64   720h         64.00d     34.00d         30.00d      53.1%
+classic64   1440h        64.00d      4.00d         60.00d       6.2%
+classic64   33%          64.00d     42.88d         21.12d      67.0%
+tlsserver   (none)       45.00d     30.00d         15.00d      66.7%
+tlsserver   720h         45.00d     15.00d         30.00d      33.3%
+tlsserver   1440h        45.00d     30.00d         15.00d      66.7%
+tlsserver   33%          45.00d     30.15d         14.85d      67.0%
+shortlived  (none)        6.67d      4.44d          2.22d      66.7%
+shortlived  720h          6.67d      4.44d          2.22d      66.7%
+shortlived  1440h         6.67d      4.44d          2.22d      66.7%
+shortlived  33%           6.67d      4.47d          2.20d      67.0%

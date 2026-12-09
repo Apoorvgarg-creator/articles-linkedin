@@ -1,0 +1,6 @@
+cert-manager controller: version="v1.21.3" git_commit="925c22283de556172d48d96a165dc2fa27f7a6ff"
+pebble: v2.10.3
+Client Version: v1.37.3
+Server Version: v1.37.3
+etcd Version: 3.7.4
+go version go1.27.3 linux/amd64
