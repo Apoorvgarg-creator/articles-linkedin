@@ -47,7 +47,7 @@ lifetime  renews at  % of life
   6.67d      4.44d      66.7%
 ```
 
-(trimmed) Shorter is not always earlier. 64 days renews on day 4. 45 days renews on day 30.
+Shorter is not always earlier. 64 days renews on day 4. 45 days renews on day 30.
 
 ## The rule, in cert-manager's code
 
@@ -100,7 +100,7 @@ lifetime  renews at  % of life
   6.67d      4.47d      67.0%
 ```
 
-(trimmed) Or delete `renewBefore` and get 2/3 for free. That is also what Let's Encrypt suggests: renew at about 2/3 of the lifetime.
+Or delete `renewBefore` and get 2/3 for free. That is also what Let's Encrypt suggests: renew at about 2/3 of the lifetime.
 
 ![A percent scales with the cert](article-images/img-05.png)
 
