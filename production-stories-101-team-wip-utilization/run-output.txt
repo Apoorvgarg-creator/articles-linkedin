@@ -1,0 +1,14 @@
+Ticket lane: mean work = 4.0h (0.5 workday), n = 100,000 tickets (seed=42)
+
+=== variable software tasks (arrivals and work times vary) ===
+ busy  ship/wk  avg WIP   p50 wait   avg wait   p95 wait   p95 lead
+  50%      5.0      1.0       0.0h       4.1h      19.0h      3.1d
+  75%      7.5      3.1       6.7h      12.6h      45.5h      6.3d
+  90%      9.0      9.9      26.1h      39.9h     126.9h     16.4d
+  95%      9.5     21.0      57.8h      84.3h     256.2h     32.5d
+
+=== same 95% busy, zero variance (metronome factory: fixed arrivals, fixed 4.0h work) ===
+ 95%   ship/wk=9.5  avg WIP=1.0  p50 wait=0.0h  p95 wait=0.0h  p95 lead=0.5d
+
+=== Little's Law check at 95% busy (variable) ===
+avg WIP (L) = 21.00 tickets, throughput = 9.50/wk -> L/lambda = 88.4h vs measured mean lead = 88.4h
