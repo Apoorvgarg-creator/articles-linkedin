@@ -1,0 +1,51 @@
+thanos: thanos, version 0.42.5 (branch: HEAD, revision: 4f05efeeadbacdc6552d68ef0850b40317109b4f)
+== 1. write one raw block (12 days, 15s scrapes, one 45s spike at 96)
+block: 69120 scrapes per series, 2026-12-01T00:00:00Z -> 2026-12-13T00:00:00Z, spike 2026-12-06T14:27:00Z -> 14:27:30Z at 96
+== 2. thanos compact: downsample raw -> 5m -> 1h
+msg="start first pass of downsampling"
+msg="start second pass of downsampling"
+block resolution=raw  samples=138240  range=288.0h
+block resolution=5m   samples=6912    range=288.0h
+block resolution=1h   samples=580     range=288.0h
+== 3. start thanos store + thanos query --query.auto-downsampling
+== 4. query_range over Dec 6 2026 00:00 -> Dec 7 00:00 UTC, the day of the spike
+-- A. bare gauge, auto-downsampling picks the resolution (max_source_resolution = step/5)
+worker_cpu_percent                 step=15s                           points=5761  peak=96.000   read=raw
+worker_cpu_percent                 step=5m                            points=289   peak=23.500   read=raw
+worker_cpu_percent                 step=20m                           points=73    peak=23.500   read=raw
+worker_cpu_percent                 step=24m                           points=61    peak=23.400   read=raw
+worker_cpu_percent                 step=25m                           points=58    peak=22.390   read=5m
+worker_cpu_percent                 step=30m                           points=49    peak=32.985   read=5m
+worker_cpu_percent                 step=1h                            points=25    peak=22.505   read=5m
+worker_cpu_percent                 step=4h                            points=7     peak=22.270   read=5m
+worker_cpu_percent                 step=5h                            points=5     peak=22.830   read=1h
+-- B. zoomed out, step=30m (the store may read 5m data)
+worker_cpu_percent                 step=30m                           points=49    peak=32.985   read=5m
+worker_cpu_percent forced raw      step=30m  max_source_resolution=0s points=49    peak=23.500   read=raw
+avg_over_time(...[30m])            step=30m                           points=49    peak=23.838   read=5m
+max_over_time(...[30m])            step=30m                           points=49    peak=96.000   read=5m
+max_over_time(...[30m]) forced raw step=30m  max_source_resolution=0s points=49    peak=96.000   read=raw
+max(...)                           step=30m                           points=49    peak=96.000   read=5m
+max(...) forced raw                step=30m  max_source_resolution=0s points=49    peak=23.500   read=raw
+sum(...)                           step=30m                           points=49    peak=32.985   read=5m
+rate(worker_jobs_total[5m])        step=30m                           points=49    peak=16.316   read=raw
+rate(worker_jobs_total[30m])       step=30m                           points=49    peak=11.200   read=5m
+-- C. zoomed way out, step=5h (the store may read 1h data)
+worker_cpu_percent                 step=5h                            points=5     peak=22.830   read=1h
+worker_cpu_percent forced raw      step=5h   max_source_resolution=0s points=5     peak=23.400   read=raw
+max_over_time(...[5h])             step=5h                            points=5     peak=96.000   read=1h
+-- D. the fix: max_over_time(...[step]) at every zoom level
+max_over_time(...[15s])            step=15s                           points=5761  peak=96.000   read=raw
+max_over_time(...[5m])             step=5m                            points=289   peak=96.000   read=raw
+max_over_time(...[25m])            step=25m                           points=58    peak=96.000   read=5m
+max_over_time(...[30m])            step=30m                           points=49    peak=96.000   read=5m
+max_over_time(...[1h])             step=1h                            points=25    peak=96.000   read=5m
+max_over_time(...[5h])             step=5h                            points=5     peak=96.000   read=1h
+-- E. why 32.985 at step=30m: the one point drawn at 14:30 UTC
+raw scrapes 14:25:00-14:29:45 (one 5m bucket)  max_source_resolution=0s   value=20       read=raw
+  of which at 96                               max_source_resolution=0s   value=3        read=raw
+  sum of their values                          max_source_resolution=0s   value=659.7    read=raw
+  avg (sum / count)                            max_source_resolution=0s   value=32.985   read=raw
+5m data, bare gauge at 14:30                   max_source_resolution=5m   value=32.985   read=5m
+5m data, max_over_time[5m] at 14:30            max_source_resolution=5m   value=96       read=5m
+raw data, bare gauge at 14:30                  max_source_resolution=0s   value=23.1     read=raw
