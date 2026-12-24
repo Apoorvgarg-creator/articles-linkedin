@@ -1,0 +1,11 @@
+Scenario                               Steps    In Tok  Out Tok    1 Run   1k Runs  Stop Reason
+----------------------------------------------------------------------------------------------------------------
+1. Healthy run (baseline)                  2     3,600      400 $ 0.0112 $   11.20  answered
+2. Stuck 503, 25 steps (default cap)      25   697,500    5,000 $ 1.4450 $ 1445.00  max_steps (25)
+3. Stuck 503, step cap only (10)          10   114,000    2,000 $ 0.2480 $  248.00  max_steps (10)
+4. Stuck 503, 3 guardrails                 3     6,000      600 $ 0.0180 $   18.00  repeat_breaker (get_invoice_logs(INV-4821) x3)
+5. Paginate loop, 25 steps (no guard)     25   697,500    5,000 $ 1.4450 $ 1445.00  max_steps (25)
+6. Paginate loop, 3 guardrails             6    16,500    1,200 $ 0.0450 $   45.00  budget_cap ($0.05)
+
+Stuck 25-step vs healthy run: 193.8x input tokens, 129.0x cost
+3 guardrails vs 25-step stuck: 80.3x cheaper ($1.4450 -> $0.0180 per run)
