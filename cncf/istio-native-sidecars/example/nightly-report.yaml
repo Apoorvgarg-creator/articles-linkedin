@@ -1,0 +1,21 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: nightly-report
+  namespace: default
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app: nightly-report
+    spec:
+      restartPolicy: Never
+      initContainers:
+        - name: check-report-store
+          image: python:3.12-alpine
+          command: ["python3", "-c", "print('checking report store')"]
+      containers:
+        - name: report
+          image: python:3.12-alpine
+          command: ["python3", "-c", "print('nightly report done')"]

@@ -1,0 +1,18 @@
+istioctl: client version: 1.32.2
+Client Version: v1.37.3
+Kubernetes server: v1.37.3
+modern                 native init=istio-init,istio-proxy,check-report-store main=report hooks=preStop
+minimum                native init=istio-init,istio-proxy,check-report-store main=report hooks=preStop
+mixed                  legacy init=check-report-store,istio-init main=report,istio-proxy hooks=none
+mixed-hold             legacy init=check-report-store,istio-init main=istio-proxy,report hooks=postStart
+mixed-job-native       native init=istio-init,istio-proxy,check-report-store main=report hooks=preStop
+modern-opt-out         legacy init=check-report-store,istio-init main=report,istio-proxy hooks=none
+compatibility-off      legacy init=check-report-store,istio-init main=report,istio-proxy hooks=none
+upgraded               native init=istio-init,istio-proxy,check-report-store main=report hooks=preStop
+manual-local           legacy init=check-report-store,istio-init main=report,istio-proxy hooks=none
+existing Pod from mixed case after node upgrade: legacy
+default install ENABLE_NATIVE_SIDECARS: not set (code default applies)
+compatibilityVersion=1.26 ENABLE_NATIVE_SIDECARS: ['false']
+4 of 8 automatic cases injected a native sidecar.
+istio-proxy resources: {"limits": {"cpu": "2", "memory": "1Gi"}, "requests": {"cpu": "100m", "memory": "128Mi"}}
+All assertions passed.
