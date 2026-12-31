@@ -1,0 +1,38 @@
+Hypothetical nightly report job. AWS list prices checked 31 Dec 2026.
+S3: 2,000 GB/month | other NAT traffic: 0 GB/month
+NAT gateways: 1 | hours: 730 | same AZ and same region
+
+== us-east-1 ==
+Monthly network cost                        Amount
+NAT hourly fee                              $32.85
+WRONG: S3 via NAT                           $90.00
+Other traffic via NAT                        $0.00
+Total, all via NAT                         $122.85
+S3 via gateway endpoint                      $0.00
+Total, endpoint + NAT kept                  $32.85
+Saved per month                             $90.00
+Saved per year (12 months)               $1,080.00
+10 GB/month via NAT (comparison)             $0.45
+Optional alternatives (not included in totals):
+Two ECR interfaces, hourly fee only         $14.60
+One S3 interface, hourly + S3 data          $27.30
+
+== ap-south-1 ==
+Monthly network cost                        Amount
+NAT hourly fee                              $40.88
+WRONG: S3 via NAT                          $112.00
+Other traffic via NAT                        $0.00
+Total, all via NAT                         $152.88
+S3 via gateway endpoint                      $0.00
+Total, endpoint + NAT kept                  $40.88
+Saved per month                            $112.00
+Saved per year (12 months)               $1,344.00
+10 GB/month via NAT (comparison)             $0.56
+Optional alternatives (not included in totals):
+Two ECR interfaces, hourly fee only         $18.98
+One S3 interface, hourly + S3 data          $29.49
+
+List-price arithmetic, not a measured AWS bill.
+Optional interfaces: one endpoint of each type per NAT gateway (one AZ each).
+Excludes S3 storage/requests, compute, public IPv4, internet egress,
+cross-AZ and cross-region transfer, taxes and discounts.
